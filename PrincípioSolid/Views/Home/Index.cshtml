@@ -1,0 +1,72 @@
+﻿@model PrincípioSolid.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "LojaSolid";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h2 class="fw-bold mb-1">Checkout - LojaSolid</h2>
+                    <p class="text-muted mb-4">Preencha o produto e o valor para calcular o desconto.</p>
+
+                    @if (ViewBag.Erro != null)
+                    {
+                        <div class="alert alert-danger rounded-3" role="alert">
+                            @ViewBag.Erro
+                        </div>
+                    }
+
+                    <form asp-controller="Home" asp-action="Index" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Produto</label>
+                            <input type="text"
+                                   name="produto"
+                                   value="@(Model?.Produto ?? "Fone Bluetooth")"
+                                   class="form-control form-control-lg"
+                                   placeholder="Ex.: Teclado Mecânico"
+                                   required />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Valor Original (R$)</label>
+                            <input type="number"
+                                   name="valor"
+                                   step="0.01"
+                                   min="0.01"
+                                   value="@(Model != null && Model.ValorOriginal > 0 ? Model.ValorOriginal : 200)"
+                                   class="form-control form-control-lg"
+                                   required />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-3">
+                                Calcular Desconto
+                            </button>
+                        </div>
+                    </form>
+
+                    @if (Model != null && Model.ValorFinal > 0)
+                    {
+                        <hr class="my-4" />
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Produto:</span>
+                                <strong>@Model.Produto</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Valor original:</span>
+                                <span>R$ @Model.ValorOriginal.ToString("F2")</span>
+                            </div>
+                            <div class="d-flex justify-content-between fs-5 text-success fw-bold">
+                                <span>Valor final:</span>
+                                <span>R$ @Model.ValorFinal.ToString("F2")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
