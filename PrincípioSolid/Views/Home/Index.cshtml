@@ -1,15 +1,17 @@
-﻿@model PrincípioSolid.Models.CheckoutViewModel
+﻿@using System.Text.Json
+@model PrincípioSolid.Models.InstituicaoDepartamentoViewModel
 @{
-    ViewData["Title"] = "LojaSolid";
+    ViewData["Title"] = "Controle de Instituição e Departamento";
+    var jsonLista = JsonSerializer.Serialize(Model.Departamentos ?? new List<PrincípioSolid.Models.DepartamentoItem>());
 }
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-7">
             <div class="card shadow border-0 rounded-4">
                 <div class="card-body p-4">
-                    <h2 class="fw-bold mb-1">Checkout - LojaSolid</h2>
-                    <p class="text-muted mb-4">Preencha o produto e o valor para calcular o desconto.</p>
+                    <h2 class="fw-bold mb-1">Instituição e Departamentos</h2>
+                    <p class="text-muted mb-4">Gerenciamento com MVC e princípios SOLID.</p>
 
                     @if (ViewBag.Erro != null)
                     {
@@ -19,51 +21,69 @@
                     }
 
                     <form asp-controller="Home" asp-action="Index" method="post">
+                        <input type="hidden" name="departamentosJson" value="@jsonLista" />
+
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Produto</label>
+                            <label class="form-label fw-semibold">Instituição</label>
                             <input type="text"
-                                   name="produto"
-                                   value="@(Model?.Produto ?? "Fone Bluetooth")"
+                                   name="nomeInstituicao"
+                                   value="@Model.NomeInstituicao"
                                    class="form-control form-control-lg"
-                                   placeholder="Ex.: Teclado Mecânico"
                                    required />
                         </div>
 
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">Valor Original (R$)</label>
-                            <input type="number"
-                                   name="valor"
-                                   step="0.01"
-                                   min="0.01"
-                                   value="@(Model != null && Model.ValorOriginal > 0 ? Model.ValorOriginal : 200)"
-                                   class="form-control form-control-lg"
-                                   required />
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Departamento</label>
+                                <input type="text"
+                                       name="nomeDepartamento"
+                                       value="@Model.NomeDepartamento"
+                                       placeholder="Ex.: Engenharia de Software"
+                                       class="form-control form-control-lg"
+                                       required />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-semibold">Sigla</label>
+                                <input type="text"
+                                       name="siglaDepartamento"
+                                       value="@Model.SiglaDepartamento"
+                                       placeholder="ENG"
+                                       class="form-control form-control-lg" />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-semibold">Vagas</label>
+                                <input type="number"
+                                       name="vagas"
+                                       min="1"
+                                       value="@(Model.Vagas > 0 ? Model.Vagas : 30)"
+                                       class="form-control form-control-lg"
+                                       required />
+                            </div>
                         </div>
 
                         <div class="d-grid">
                             <button type="submit" class="btn btn-primary btn-lg rounded-3">
-                                Calcular Desconto
+                                Adicionar Departamento
                             </button>
                         </div>
                     </form>
 
-                    @if (Model != null && Model.ValorFinal > 0)
+                    @if (Model.Departamentos != null && Model.Departamentos.Any())
                     {
                         <hr class="my-4" />
-                        <div class="p-3 bg-light rounded-3">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Produto:</span>
-                                <strong>@Model.Produto</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Valor original:</span>
-                                <span>R$ @Model.ValorOriginal.ToString("F2")</span>
-                            </div>
-                            <div class="d-flex justify-content-between fs-5 text-success fw-bold">
-                                <span>Valor final:</span>
-                                <span>R$ @Model.ValorFinal.ToString("F2")</span>
-                            </div>
-                        </div>
+                        <h5 class="fw-bold mb-3">Instituição: @Model.NomeInstituicao</h5>
+                        <ul class="list-group">
+                            @foreach (var dept in Model.Departamentos)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@dept.NomeDepartamento</strong>
+                                        <span class="badge bg-secondary ms-2">@dept.Sigla</span>
+                                    </div>
+                                    <span class="text-success fw-semibold">@dept.Vagas vagas</span>
+                                </li>
+                            }
+                        </ul>
                     }
                 </div>
             </div>

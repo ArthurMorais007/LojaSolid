@@ -1,12 +1,11 @@
-using PrincípioSolid.Interfaces;
 using PrincípioSolid.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddScoped<IDescontoRule, DescontoDezPorCento>();
-builder.Services.AddScoped<CheckoutService>();
+builder.Services.AddScoped<IPoliticaVinculacaoDepartamento, PoliticaDepartamentoPadrao>();
+builder.Services.AddScoped<IInstituicaoService, InstituicaoService>();
 
 var app = builder.Build();
 
@@ -17,15 +16,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
