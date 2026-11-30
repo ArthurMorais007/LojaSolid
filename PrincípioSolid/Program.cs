@@ -4,8 +4,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddScoped<IPoliticaVinculacaoDepartamento, PoliticaDepartamentoPadrao>();
-builder.Services.AddScoped<IInstituicaoService, InstituicaoService>();
+builder.Services.AddSingleton<IPoliticaVinculacaoDepartamento, PoliticaDepartamentoPadrao>();
+builder.Services.AddSingleton<IInstituicaoService, InstituicaoService>();
 
 var app = builder.Build();
 

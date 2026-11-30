@@ -5,6 +5,110 @@
     var jsonLista = JsonSerializer.Serialize(Model.Departamentos ?? new List<PrincípioSolid.Models.DepartamentoItem>());
 }
 
+<style>
+    body {
+        background-color: #0b0b0e !important;
+        color: #e5e7eb !important;
+    }
+
+    [class*="card"] {
+        background: linear-gradient(145deg, #161619, #101013) !important;
+        color: #e5e7eb !important;
+        border: 1px solid #303038 !important;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55) !important;
+        border-radius: 12px !important;
+    }
+
+    .linha-topo {
+        width: 64px;
+        height: 4px;
+        background: linear-gradient(90deg, #8d929c, #4c78a8);
+        border-radius: 999px;
+        margin-bottom: 14px;
+    }
+
+    .subtitulo-pag {
+        color: #b0b3bd !important;
+    }
+
+    [class*="form-control"] {
+        background-color: #19191e !important;
+        color: #e5e7eb !important;
+        border: 1px solid #35353d !important;
+        border-radius: 8px !important;
+    }
+
+        [class*="form-control"]:focus {
+            background-color: #202027 !important;
+            color: #ffffff !important;
+            border-color: #6b89ae !important;
+            box-shadow: 0 0 0 0.2rem rgba(76, 120, 168, 0.2) !important;
+        }
+
+        [class*="form-control"]::placeholder {
+            color: #a1a4ae !important;
+            opacity: 1 !important;
+        }
+
+    [class*="btn"] {
+        background: linear-gradient(135deg, #555b66, #30343c) !important;
+        border: 1px solid #737780 !important;
+        color: #f4f4f5 !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px;
+        border-radius: 8px !important;
+        transition: 0.2s ease-in-out;
+    }
+
+        [class*="btn"]:hover,
+        [class*="btn"]:focus {
+            background: linear-gradient(135deg, #7187a5, #435a76) !important;
+            border-color: #8ca6c7 !important;
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+
+    hr {
+        border-color: #303038 !important;
+        opacity: 1 !important;
+    }
+
+    [class*="list-group"] {
+        border-color: #303038 !important;
+    }
+
+    [class*="list-group-item"] {
+        background-color: #17171b !important;
+        color: #e5e7eb !important;
+        border-color: #303038 !important;
+    }
+
+    [class*="badge"] {
+        background-color: #303640 !important;
+        color: #c5d9f2 !important;
+        border: 1px solid #647b96 !important;
+        border-radius: 6px !important;
+    }
+
+    .destaque-vagas {
+        color: #38BDF8 !important;
+        font-weight: 800 !important;
+    }
+
+    .card p,
+    .card li,
+    .card span,
+    .card strong {
+        color: #e5e7eb !important;
+    }
+
+    .card p,
+    .card .text-muted {
+        color: #d1d5db !important;
+    }
+</style>
+
+
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-7">
@@ -33,7 +137,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-5 mb-3">
                                 <label class="form-label fw-semibold">Departamento</label>
                                 <input type="text"
                                        name="nomeDepartamento"
@@ -42,12 +146,12 @@
                                        class="form-control form-control-lg"
                                        required />
                             </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label fw-semibold">Sigla</label>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-semibold">Local</label>
                                 <input type="text"
-                                       name="siglaDepartamento"
-                                       value="@Model.SiglaDepartamento"
-                                       placeholder="ENG"
+                                       name="localDepartamento"
+                                       value="@Model.LocalDepartamento"
+                                       placeholder="Ex.: Volta Redonda"
                                        class="form-control form-control-lg" />
                             </div>
                             <div class="col-md-3 mb-3">
@@ -78,7 +182,7 @@
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
                                     <div>
                                         <strong>@dept.NomeDepartamento</strong>
-                                        <span class="badge bg-secondary ms-2">@dept.Sigla</span>
+                                        <span class="badge bg-secondary ms-2">@dept.Local</span>
                                     </div>
                                     <span class="text-success fw-semibold">@dept.Vagas vagas</span>
                                 </li>

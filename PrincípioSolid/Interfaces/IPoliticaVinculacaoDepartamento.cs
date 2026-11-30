@@ -13,7 +13,7 @@ namespace PrincípioSolid.Services
         InstituicaoDepartamentoViewModel AdicionarDepartamento(
             string instituicao,
             string nomeDepartamento,
-            string sigla,
+            string local,
             int vagas,
             List<DepartamentoItem>? departamentosAtuais);
     }

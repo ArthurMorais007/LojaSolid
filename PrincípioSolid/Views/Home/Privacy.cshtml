@@ -1,6 +1,37 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+﻿@model PrincípioSolid.Models.InstituicaoDepartamentoViewModel
+@{
+    ViewData["Title"] = "Departamentos";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container py-5">
+    <div class="card shadow-sm mx-auto p-4" style="max-width: 480px; border-radius: 16px;">
+        <h2 class="fw-bold mb-1">Departamentos Cadastrados</h2>
+        <p class="text-muted mb-4">Instituição: <strong>@(Model?.NomeInstituicao ?? "Não informada")</strong></p>
+
+        @if (Model?.Departamentos != null && Model.Departamentos.Any())
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var item in Model.Departamentos)
+                {
+                    <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">@item.NomeDepartamento</div>
+                            <span class="badge bg-secondary">@item.Local</span>
+                        </div>
+                        <div class="text-success fw-semibold text-end">
+                            @item.Vagas<br />vagas
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted text-center my-3">Nenhum departamento cadastrado ainda.</p>
+        }
+
+        <div class="mt-4">
+            <a asp-action="Index" class="btn btn-outline-primary w-100">Voltar para Cadastro</a>
+        </div>
+    </div>
+</div>

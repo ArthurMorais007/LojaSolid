@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PrincípioSolid.Models;
 using PrincípioSolid.Services;
 
+
 namespace PrincípioSolid.Controllers
 {
     public class HomeController : Controller
@@ -26,7 +27,7 @@ namespace PrincípioSolid.Controllers
         public IActionResult Index(
             string nomeInstituicao,
             string nomeDepartamento,
-            string siglaDepartamento,
+            string localDepartamento,
             int vagas,
             string? departamentosJson)
         {
@@ -39,7 +40,7 @@ namespace PrincípioSolid.Controllers
                 var atualizado = _instituicaoService.AdicionarDepartamento(
                     nomeInstituicao,
                     nomeDepartamento,
-                    siglaDepartamento,
+                    localDepartamento,
                     vagas,
                     existentes);
 
@@ -52,7 +53,7 @@ namespace PrincípioSolid.Controllers
                 {
                     NomeInstituicao = nomeInstituicao,
                     NomeDepartamento = nomeDepartamento,
-                    SiglaDepartamento = siglaDepartamento,
+                    LocalDepartamento = localDepartamento,
                     Vagas = vagas,
                     Departamentos = existentes
                 });
@@ -61,13 +62,8 @@ namespace PrincípioSolid.Controllers
 
         public IActionResult Privacy()
         {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var model = _instituicaoService.ObterEstadoAtual();
+            return View(model);
         }
     }
 }
