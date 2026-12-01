@@ -1,8 +1,8 @@
 ﻿@using System.Text.Json
-@model PrincípioSolid.Models.InstituicaoDepartamentoViewModel
+@model InstituicaoDepartamentoViewModel
 @{
     ViewData["Title"] = "Controle de Instituição e Departamento";
-    var jsonLista = JsonSerializer.Serialize(Model.Departamentos ?? new List<PrincípioSolid.Models.DepartamentoItem>());
+    var jsonLista = JsonSerializer.Serialize(Model.Departamentos ?? new List<DepartamentoItem>());
 }
 
 <style>

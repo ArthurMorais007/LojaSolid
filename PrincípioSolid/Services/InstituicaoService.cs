@@ -1,102 +1,95 @@
-﻿using System.Text.Json;
+﻿using PrincípioSolid.Interfaces;
 using PrincípioSolid.Models;
+using PrincípioSolid.ViewModels;
 
-namespace PrincípioSolid.Services
+namespace PrincípioSolid.Services;
+
+public sealed class InstituicaoService
 {
-    public class InstituicaoService : IInstituicaoService
+    private readonly IRepositorio<Departamento> _departamentoRepo;
+    private readonly IValidador<Departamento> _validador;
+    private readonly InstituicaoDepartamentoViewModel _estadoAtual;
+
+    public InstituicaoService(
+        IRepositorio<Departamento> departamentoRepo,
+        IValidador<Departamento> validador)
     {
-        private readonly IPoliticaVinculacaoDepartamento _politica;
-        private readonly string _caminhoArquivo = Path.Combine(AppContext.BaseDirectory, "departamentos.json");
-        private InstituicaoDepartamentoViewModel _estadoAtual;
+        _departamentoRepo = departamentoRepo ?? throw new ArgumentNullException(nameof(departamentoRepo));
+        _validador = validador ?? throw new ArgumentNullException(nameof(validador));
 
-        public InstituicaoService(IPoliticaVinculacaoDepartamento politica)
+        IReadOnlyList<Departamento> salvos = _departamentoRepo.ListarAsync().GetAwaiter().GetResult();
+
+        var itens = salvos.Select(d => new DepartamentoItem
         {
-            _politica = politica;
-            _estadoAtual = CarregarOuInicializar();
-        }
+            NomeDepartamento = d.Nome,
+            Local = d.Local,
+            Vagas = d.Vagas
+        }).ToList();
 
-        public InstituicaoDepartamentoViewModel ObterEstadoAtual()
+        _estadoAtual = new InstituicaoDepartamentoViewModel
         {
-            return _estadoAtual;
-        }
-
-        public InstituicaoDepartamentoViewModel AdicionarDepartamento(
-            string instituicao,
-            string nomeDepartamento,
-            string local,
-            int vagas,
-            List<DepartamentoItem>? departamentosAtuais)
-        {
-            var instituicaoLimpa = instituicao?.Trim() ?? string.Empty;
-
-            var novoDept = new DepartamentoItem
-            {
-                NomeDepartamento = nomeDepartamento?.Trim() ?? string.Empty,
-                Local = string.IsNullOrWhiteSpace(local) ? "Não informado" : local.Trim(),
-                Vagas = vagas
-            };
-
-            _politica.Validar(instituicaoLimpa, novoDept, _estadoAtual.Departamentos);
-
-            _estadoAtual.NomeInstituicao = instituicaoLimpa;
-            _estadoAtual.Departamentos.Add(novoDept);
-
-            SalvarNoArquivo();
-
-            return _estadoAtual;
-        }
-
-        private InstituicaoDepartamentoViewModel CarregarOuInicializar()
-        {
-            if (File.Exists(_caminhoArquivo))
-            {
-                var json = File.ReadAllText(_caminhoArquivo);
-                var carregado = JsonSerializer.Deserialize<InstituicaoDepartamentoViewModel>(json);
-                if (carregado != null)
-                {
-                    carregado.Departamentos ??= new List<DepartamentoItem>();
-                    return carregado;
-                }
-            }
-
-            var inicial = new InstituicaoDepartamentoViewModel
-            {
-                NomeInstituicao = "UGB - Centro Universitário",
-                Departamentos = new List<DepartamentoItem>
-                {
-                    new() { NomeDepartamento = "Computação e Sistemas", Local = "Barra Piraí", Vagas = 40 }
-                }
-            };
-
-            SalvarEstado(inicial);
-            return inicial;
-        }
-
-        private void SalvarNoArquivo()
-        {
-            SalvarEstado(_estadoAtual);
-        }
-
-        private void SalvarEstado(InstituicaoDepartamentoViewModel estado)
-        {
-            var opcoes = new JsonSerializerOptions { WriteIndented = true };
-            var json = JsonSerializer.Serialize(estado, opcoes);
-            File.WriteAllText(_caminhoArquivo, json);
-        }
+            NomeInstituicao = "UGB - Centro Universitário",
+            Departamentos = itens
+        };
     }
 
-    public class PoliticaDepartamentoPadrao : IPoliticaVinculacaoDepartamento
+    public InstituicaoDepartamentoViewModel ObterEstadoAtual()
     {
-        public void Validar(string instituicao, DepartamentoItem departamento, IReadOnlyList<DepartamentoItem> existentes)
+        return _estadoAtual;
+    }
+
+    public async Task<Resultado<InstituicaoDepartamentoViewModel>> AdicionarDepartamentoAsync(
+        string instituicao,
+        string nomeDepartamento,
+        string local,
+        int vagas,
+        CancellationToken cancellationToken = default)
+    {
+        string instituicaoLimpa = instituicao?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(instituicaoLimpa))
         {
-            if (string.IsNullOrWhiteSpace(instituicao))
-                throw new ArgumentException("Informe o nome da instituição.");
-
-            if (string.IsNullOrWhiteSpace(departamento.NomeDepartamento))
-                throw new ArgumentException("Informe o nome do departamento.");
-
-            if (departamento.Vagas <= 0)
-                throw new ArgumentException("A quantidade de vagas deve ser maior que zero.");
+            return Resultado<InstituicaoDepartamentoViewModel>.Falha("Informe o nome da instituição.");
         }
+
+        var departamentoEntidade = new Departamento
+        {
+            Nome = nomeDepartamento?.Trim() ?? string.Empty,
+            Local = string.IsNullOrWhiteSpace(local) ? "Não informado" : local.Trim(),
+            Vagas = vagas
+        };
+
+        Resultado<Departamento> validacao = await _validador.ValidarAsync(
+            departamentoEntidade,
+            idIgnoradoNaEdicao: null,
+            cancellationToken);
+
+        if (!validacao.Sucesso)
+        {
+            return Resultado<InstituicaoDepartamentoViewModel>.Falha(validacao.Erros);
+        }
+
+        IReadOnlyList<Departamento> existentes = await _departamentoRepo.ListarAsync(cancellationToken);
+        departamentoEntidade.DepartamentoID = existentes.Count == 0
+            ? 1L
+            : existentes.Max(d => d.DepartamentoID) + 1L;
+
+        Resultado<Departamento> salvo = await _departamentoRepo.AdicionarAsync(
+            departamentoEntidade,
+            cancellationToken);
+
+        if (!salvo.Sucesso)
+        {
+            return Resultado<InstituicaoDepartamentoViewModel>.Falha(salvo.Erros);
+        }
+
+        _estadoAtual.NomeInstituicao = instituicaoLimpa;
+        _estadoAtual.Departamentos.Add(new DepartamentoItem
+        {
+            NomeDepartamento = departamentoEntidade.Nome,
+            Local = departamentoEntidade.Local,
+            Vagas = departamentoEntidade.Vagas
+        });
+
+        return Resultado<InstituicaoDepartamentoViewModel>.Ok(_estadoAtual);
     }
 }

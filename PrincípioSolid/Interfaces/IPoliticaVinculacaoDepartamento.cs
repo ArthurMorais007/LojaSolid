@@ -1,4 +1,4 @@
-﻿using PrincípioSolid.Models;
+﻿using PrincípioSolid.ViewModels;
 
 namespace PrincípioSolid.Services
 {

@@ -1,4 +1,4 @@
-﻿namespace PrincípioSolid.Models
+﻿namespace PrincípioSolid.ViewModels
 {
     public class DepartamentoItem
     {

@@ -1,69 +1,64 @@
 using System.Diagnostics;
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using PrincípioSolid.Models;
 using PrincípioSolid.Services;
+using PrincípioSolid.ViewModels;
 
+namespace PrincípioSolid.Controllers;
 
-namespace PrincípioSolid.Controllers
+public sealed class HomeController : Controller
 {
-    public class HomeController : Controller
+    private readonly InstituicaoService _instituicaoService;
+
+    public HomeController(InstituicaoService instituicaoService)
     {
-        private readonly IInstituicaoService _instituicaoService;
-
-        public HomeController(IInstituicaoService instituicaoService)
-        {
-            _instituicaoService = instituicaoService;
-        }
-
-        [HttpGet]
-        public IActionResult Index()
-        {
-            var model = _instituicaoService.ObterEstadoAtual();
-            return View(model);
-        }
-
-        [HttpPost]
-        public IActionResult Index(
-            string nomeInstituicao,
-            string nomeDepartamento,
-            string localDepartamento,
-            int vagas,
-            string? departamentosJson)
-        {
-            var existentes = string.IsNullOrWhiteSpace(departamentosJson)
-                ? new List<DepartamentoItem>()
-                : JsonSerializer.Deserialize<List<DepartamentoItem>>(departamentosJson) ?? new List<DepartamentoItem>();
-
-            try
-            {
-                var atualizado = _instituicaoService.AdicionarDepartamento(
-                    nomeInstituicao,
-                    nomeDepartamento,
-                    localDepartamento,
-                    vagas,
-                    existentes);
-
-                return View(atualizado);
-            }
-            catch (ArgumentException ex)
-            {
-                ViewBag.Erro = ex.Message;
-                return View(new InstituicaoDepartamentoViewModel
-                {
-                    NomeInstituicao = nomeInstituicao,
-                    NomeDepartamento = nomeDepartamento,
-                    LocalDepartamento = localDepartamento,
-                    Vagas = vagas,
-                    Departamentos = existentes
-                });
-            }
-        }
-
-        public IActionResult Privacy()
-        {
-            var model = _instituicaoService.ObterEstadoAtual();
-            return View(model);
-        }
+        _instituicaoService = instituicaoService ?? throw new ArgumentNullException(nameof(instituicaoService));
     }
+
+    [HttpGet]
+    public IActionResult Index()
+    {
+        InstituicaoDepartamentoViewModel model = _instituicaoService.ObterEstadoAtual();
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Index(
+        InstituicaoDepartamentoViewModel viewModel,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+
+        Resultado<InstituicaoDepartamentoViewModel> resultado =
+            await _instituicaoService.AdicionarDepartamentoAsync(
+                viewModel.NomeInstituicao,
+                viewModel.NomeDepartamento,
+                viewModel.LocalDepartamento,
+                viewModel.Vagas,
+                cancellationToken);
+
+        if (!resultado.Sucesso || resultado.Valor is null)
+        {
+            ViewBag.Erro = string.Join(" ", resultado.Erros);
+            InstituicaoDepartamentoViewModel estadoAtual = _instituicaoService.ObterEstadoAtual();
+            estadoAtual.NomeInstituicao = viewModel.NomeInstituicao;
+            estadoAtual.NomeDepartamento = viewModel.NomeDepartamento;
+            estadoAtual.LocalDepartamento = viewModel.LocalDepartamento;
+            estadoAtual.Vagas = viewModel.Vagas;
+            return View(estadoAtual);
+        }
+
+        return View(resultado.Valor);
+    }
+
+    public IActionResult Privacy()
+    {
+        InstituicaoDepartamentoViewModel model = _instituicaoService.ObterEstadoAtual();
+        return View(model);
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error() =>
+        View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 }
