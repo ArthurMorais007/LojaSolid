@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="PrincípioSolid.Tests/PrincípioSolid.Tests.csproj" Id="fbe24d69-285d-477e-a6a9-dd3519fe163a" />
   <Project Path="PrincípioSolid/PrincípioSolid.csproj" />
 </Solution>
